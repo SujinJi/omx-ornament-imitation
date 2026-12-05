@@ -98,4 +98,5 @@ STEPS=20000 bash train/train_act.sh
 
 ## 라이선스
 
-이 저장소의 스크립트와 기록에는 별도 라이선스를 두지 않았습니다. 사용한 ROBOTIS, LeRobot, usb_cam 코드는 각 원본 저장소의 라이선스를 따릅니다.
+이 저장소의 스크립트, 문서, 시연 데이터는 [MIT 라이선스](LICENSE)입니다.
+`patches/`의 수정분은 원본(ROBOTIS open_manipulator, LeRobot)의 일부를 고친 것이라 해당 원본 저장소의 라이선스를 따릅니다. 이 저장소가 받아서 쓰는 ROBOTIS, LeRobot, usb_cam 코드도 각 원본 저장소의 라이선스를 따릅니다.
