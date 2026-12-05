@@ -1,0 +1,10 @@
+# Versions used on the collection/training PC (Python 3.12). torch/torchvision are installed separately (see setup_env.sh).
+av==14.2.0
+numpy==1.26.4
+opencv-python-headless==4.11.0.86
+pandas==2.2.3
+pyarrow==19.0.1
+huggingface-hub==0.36.2
+fsspec==2025.3.0
+datasets==3.6.0
+diffusers==0.35.2

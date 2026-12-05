@@ -5,10 +5,41 @@ ROS 2 Jazzy, Ubuntu 24.04, RTX 4050 Laptop(6GB)에서 진행했습니다.
 
 > 이 저장소에는 원본 ROBOTIS 소스가 들어 있지 않습니다. 직접 만든 스크립트, 원본에 적용한 패치, 시연 데이터, 설정 기록만 있습니다.
 
+## 빠른 시작: 다른 컴퓨터에서 학습하기
+
+로봇이 없어도 이 저장소의 시연 데이터만으로 ACT 정책을 학습할 수 있습니다. ROS는 필요 없습니다.
+
+요구사항: Linux, Python 3.12, git, NVIDIA GPU(CUDA 12.8용 PyTorch가 돌아가는 드라이버).
+
+```bash
+git clone https://github.com/SujinJi/omx-ornament-imitation.git
+cd omx-ornament-imitation
+bash train/setup_env.sh            # ~/omx_train 에 소스와 파이썬 환경을 만듭니다
+STEPS=20000 bash train/train_act.sh
+```
+
+- 결과는 `outputs/act_omx_f_ornament_hang_blue1_20000/checkpoints/` 아래에 5,000스텝마다 저장되고, 로봇에 쓸 모델은 `last/pretrained_model` 폴더입니다. `outputs/`는 git에 올라가지 않습니다.
+- 환경 변수로 조절할 수 있습니다: `STEPS`, `BATCH`(기본 8), `WORKERS`, `SAVE_FREQ`, `DEVICE`, `OUT`, `WORK`(설치 위치). 출력 폴더가 이미 있으면 LeRobot이 덮어쓰지 않고 멈추니 `OUT`을 바꿔 주세요.
+- 참고 수치(RTX 4050 6GB, 배치 8): GPU 메모리 약 2.7GB, 약 0.25초/스텝. 20,000스텝은 약 1시간 20분으로 **예상**됩니다(3,000스텝만 실제로 측정했습니다).
+
+**검증한 범위**
+- 확인함: 소스 받기, 패치 적용, 이 저장소의 데이터로 20스텝 학습과 체크포인트 저장(기존에 만든 환경을 연결해서 실행).
+- **확인하지 못함**: `setup_env.sh`의 pip 설치 단계를 완전히 새로운 컴퓨터에서 처음부터 돌려 보지는 않았습니다. 안 되면 `train/requirements-train.txt`의 버전 고정을 확인하고 이슈로 알려 주세요.
+- **확인하지 못함**: 이 데이터로 학습한 정책이 실제 로봇에서 장신구를 거는지는 아직 시험하지 않았습니다. 이전에 16개 에피소드로 3,000스텝 학습한 시험 모델은 손실이 10.2에서 0.71까지 내려갔고, 로봇은 팔을 뻗는 동작까지만 보였습니다.
+
+## 학습한 모델을 로봇에서 쓰기
+
+1. 로봇 PC(ROS 2 Jazzy, `physical_ai_server` 빌드)로 `pretrained_model` 폴더를 복사합니다.
+2. 리더를 끄고 **팔로워만** 켭니다. 리더도 켜져 있으면 같은 토픽에 명령이 겹칩니다.
+3. 아래 "재현 순서"의 카메라와 서버를 켠 뒤 `/task/command`로 START_INFERENCE를 보내고 `policy_path`에 폴더를 지정합니다.
+4. 이 설정에서는 `episode_time_s`가 적용되지 않으니 `FINISH` 명령으로 직접 종료합니다. 처음에는 주변을 비우고 짧게 확인하세요.
+5. 카메라는 `camera_reference/camera1_reference.jpg`와 같은 구도여야 합니다.
+
 ## 구성
 
 | 경로 | 내용 |
 |---|---|
+| `train/` | 학습 전용 설치(`setup_env.sh`), 학습 실행(`train_act.sh`), 버전 고정(`requirements-train.txt`) |
 | `tools/phase_beep.py`, `run_phase_beep.sh` | 수집 중 단계(준비/시연/저장/리셋)를 큰 글씨와 소리로 알려 주고, 키로 에피소드를 제어하는 터미널 UI |
 | `camera_reference/` | 고정 카메라 기준 사진(시작 상태)과 사용 규칙 |
 | `patches/` | 원본 저장소에 적용한 수정분 (`git apply`) |
